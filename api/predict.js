@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(
-      "https://api.lynxmetrics.com/v1/spaceman/results",
+      "https://api.lynxmetrics.com/v1/spaceman/results?limit=250",
       {
         headers: {
           "x-api-key": apiKey,
@@ -21,7 +21,8 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: "Gagal mengambil data dari sumber API"
+        error: "Gagal mengambil data API",
+        status: response.status
       });
     }
 
@@ -32,47 +33,44 @@ export default async function handler(req, res) {
       : [];
 
     const values = records
-      .map(item => Number(item.multiplier))
+      .map(item => Number(item.data?.multiplier))
       .filter(value => Number.isFinite(value) && value > 0);
 
-    if (values.length === 0) {
+    if (!values.length) {
       return res.status(502).json({
-        error: "Tidak ada data multiplier valid"
+        error: "Data multiplier belum tersedia",
+        recordsReceived: records.length
       });
     }
 
     const sorted = [...values].sort((a, b) => a - b);
 
-    const mean =
+    const average =
       values.reduce((sum, value) => sum + value, 0) /
       values.length;
 
+    const middle = Math.floor(sorted.length / 2);
+
     const median = sorted.length % 2
-      ? sorted[Math.floor(sorted.length / 2)]
-      : (
-          sorted[sorted.length / 2 - 1] +
-          sorted[sorted.length / 2]
-        ) / 2;
+      ? sorted[middle]
+      : (sorted[middle - 1] + sorted[middle]) / 2;
 
-    const below2 = values.filter(v => v < 2).length;
-    const between2and5 = values.filter(
-      v => v >= 2 && v <= 5
-    ).length;
-    const above5 = values.filter(v => v > 5).length;
+    const count = condition =>
+      values.filter(condition).length;
 
-    const percent = count =>
-      Number((count / values.length * 100).toFixed(2));
+    const percent = number =>
+      Number((number / values.length * 100).toFixed(2));
 
     return res.status(200).json({
       estimate: Number(median.toFixed(2)),
       samples: values.length,
       method: "Historical median",
-      average: Number(mean.toFixed(2)),
+      average: Number(average.toFixed(2)),
       median: Number(median.toFixed(2)),
       distribution: {
-        below2: percent(below2),
-        between2and5: percent(between2and5),
-        above5: percent(above5)
+        below2: percent(count(v => v < 2)),
+        between2and5: percent(count(v => v >= 2 && v <= 5)),
+        above5: percent(count(v => v > 5))
       },
       updatedAt: new Date().toISOString()
     });
