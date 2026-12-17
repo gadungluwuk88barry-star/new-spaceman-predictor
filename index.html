@@ -2,6 +2,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+ 
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#101f33">
+<meta name="mobile-web-app-capable" content="yes">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEW SPACEMAN PREDICTOR</title>
@@ -100,6 +105,16 @@ button.addEventListener("click",async()=>{
   button.disabled=false;
  }
 });
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(() => console.log("Spaceman PWA aktif"))
+      .catch(error => console.error(error));
+  });
+}
 </script>
 </body>
 </html>
