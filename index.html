@@ -2,108 +2,236 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
- 
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#101f33">
-<meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#101f33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEW SPACEMAN PREDICTOR</title>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEW SPACEMAN PREDICTOR</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- background:linear-gradient(145deg,#07111f,#142d49);
- font-family:Arial,sans-serif;
- color:white;
- padding:20px;
-}
-.app{
- width:100%;
- max-width:420px;
- text-align:center;
- background:#101f33;
- border:1px solid #294563;
- border-radius:22px;
- padding:28px 20px;
- box-shadow:0 15px 50px #0008;
-}
-h1{font-size:25px;margin:0 0 8px}
-.sub{color:#9db3ca;font-size:12px;letter-spacing:2px}
-.result{
- margin:35px 0 25px;
- background:#1b3049;
- padding:30px 10px;
- border-radius:16px;
-}
-.result small{color:#a8bfd6}
-#prediction{
- font-size:55px;
- font-weight:bold;
- color:#35d6a0;
- margin:15px 0;
-}
-button{
- width:100%;
- border:0;
- border-radius:12px;
- padding:18px;
- background:#08a878;
- color:white;
- font-size:18px;
- font-weight:bold;
- cursor:pointer;
-}
-button:disabled{opacity:.6}
-#status{color:#a8bfd6;font-size:12px;margin-top:18px}
-.footer{margin-top:28px;color:#8da4bc;font-size:11px}
-</style>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg,#07111f,#142d49);
+      font-family: Arial,sans-serif;
+      color: white;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      background: #101f33;
+      border: 1px solid #294563;
+      border-radius: 22px;
+      padding: 28px 20px;
+      box-shadow: 0 15px 50px #0008;
+    }
+
+    h1 { font-size: 25px; margin: 0 0 8px; }
+
+    .sub {
+      color: #9db3ca;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .result {
+      margin: 30px 0 22px;
+      background: #1b3049;
+      padding: 25px 10px;
+      border-radius: 16px;
+    }
+
+    .result small { color: #a8bfd6; }
+
+    #prediction {
+      font-size: 55px;
+      font-weight: bold;
+      color: #35d6a0;
+      margin: 15px 0;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 18px;
+      background: #08a878;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; }
+
+    #status {
+      color: #a8bfd6;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    .stats {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: #1b3049;
+      border-radius: 12px;
+      padding: 13px 8px;
+    }
+
+    .stat small {
+      display: block;
+      color: #9db3ca;
+      font-size: 11px;
+      margin-bottom: 7px;
+    }
+
+    .stat strong {
+      font-size: 19px;
+      color: #35d6a0;
+    }
+
+    .distribution {
+      margin-top: 12px;
+      background: #1b3049;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    .distribution h3 {
+      font-size: 13px;
+      margin: 0 0 13px;
+    }
+
+    .dist-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-top: 11px;
+      color: #c5d5e5;
+    }
+
+    .footer {
+      margin-top: 25px;
+      color: #8da4bc;
+      font-size: 11px;
+    }
+  </style>
 </head>
+
 <body>
 <div class="app">
- <h1>🚀 NEW SPACEMAN</h1>
- <div class="sub">SMART PREDICTOR</div>
+  <h1>🚀 NEW SPACEMAN</h1>
+  <div class="sub">SMART ANALYZER</div>
 
- <div class="result">
-  <small>ESTIMASI MULTIPLIER BERIKUTNYA</small>
-  <div id="prediction">?.??x</div>
-  <small>ANALISIS 500 ROUND TERAKHIR</small>
- </div>
+  <div class="result">
+    <small>ESTIMASI HISTORIS (MEDIAN)</small>
+    <div id="prediction">?.??x</div>
+    <small id="sampleLabel">Menunggu data analisis</small>
+  </div>
 
- <button id="predict">PREDICT NOW</button>
- <div id="status">Siap melakukan analisis</div>
- <div class="footer">LIVE DATA • STATISTICAL ANALYSIS</div>
+  <button id="predict">PREDICT NOW</button>
+
+  <div id="status">Siap melakukan analisis</div>
+
+  <div class="stats">
+    <div class="stat">
+      <small>RATA-RATA</small>
+      <strong id="average">--</strong>
+    </div>
+
+    <div class="stat">
+      <small>MEDIAN</small>
+      <strong id="median">--</strong>
+    </div>
+  </div>
+
+  <div class="distribution">
+    <h3>DISTRIBUSI MULTIPLIER</h3>
+
+    <div class="dist-row">
+      <span>Di bawah 2x</span>
+      <strong id="below2">--</strong>
+    </div>
+
+    <div class="dist-row">
+      <span>2x sampai 5x</span>
+      <strong id="between2and5">--</strong>
+    </div>
+
+    <div class="dist-row">
+      <span>Di atas 5x</span>
+      <strong id="above5">--</strong>
+    </div>
+  </div>
+
+  <div class="footer">
+    HISTORICAL DATA • STATISTICAL ANALYSIS
+    <br><br>
+    Statistik historis bukan jaminan hasil putaran berikutnya.
+  </div>
 </div>
 
 <script>
-const button=document.getElementById("predict");
-button.addEventListener("click",async()=>{
- button.disabled=true;
- document.getElementById("status").textContent=
- "Sedang mengambil dan menganalisis data...";
+const button = document.getElementById("predict");
 
- try{
-  const response=await fetch("/api/predict");
-  const data=await response.json();
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  document.getElementById("status").textContent =
+    "Sedang mengambil dan menganalisis data...";
 
-  if(!response.ok) throw new Error(data.error||"Gagal mengambil data");
+  try {
+    const response = await fetch("/api/predict");
+    const data = await response.json();
 
-  document.getElementById("prediction").textContent=
-   data.estimate.toFixed(2)+"x";
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal mengambil data");
+    }
 
-  document.getElementById("status").textContent=
-   "Analisis selesai • "+data.samples+" data dianalisis";
- }catch(error){
-  document.getElementById("status").textContent=
-   "Data belum tersedia: "+error.message;
- }finally{
-  button.disabled=false;
- }
+    document.getElementById("prediction").textContent =
+      Number(data.estimate).toFixed(2) + "x";
+
+    document.getElementById("sampleLabel").textContent =
+      data.samples + " data dianalisis";
+
+    document.getElementById("average").textContent =
+      Number(data.average).toFixed(2) + "x";
+
+    document.getElementById("median").textContent =
+      Number(data.median).toFixed(2) + "x";
+
+    document.getElementById("below2").textContent =
+      data.distribution.below2 + "%";
+
+    document.getElementById("between2and5").textContent =
+      data.distribution.between2and5 + "%";
+
+    document.getElementById("above5").textContent =
+      data.distribution.above5 + "%";
+
+    document.getElementById("status").textContent =
+      "Analisis berhasil diperbarui";
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Gagal: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 </script>
 
@@ -111,10 +239,10 @@ button.addEventListener("click",async()=>{
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js")
-      .then(() => console.log("Spaceman PWA aktif"))
       .catch(error => console.error(error));
   });
 }
 </script>
+
 </body>
 </html>
