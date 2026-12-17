@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEW SPACEMAN PREDICTOR</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(145deg,#07111f,#142d49);
+ font-family:Arial,sans-serif;
+ color:white;
+ padding:20px;
+}
+.app{
+ width:100%;
+ max-width:420px;
+ text-align:center;
+ background:#101f33;
+ border:1px solid #294563;
+ border-radius:22px;
+ padding:28px 20px;
+ box-shadow:0 15px 50px #0008;
+}
+h1{font-size:25px;margin:0 0 8px}
+.sub{color:#9db3ca;font-size:12px;letter-spacing:2px}
+.result{
+ margin:35px 0 25px;
+ background:#1b3049;
+ padding:30px 10px;
+ border-radius:16px;
+}
+.result small{color:#a8bfd6}
+#prediction{
+ font-size:55px;
+ font-weight:bold;
+ color:#35d6a0;
+ margin:15px 0;
+}
+button{
+ width:100%;
+ border:0;
+ border-radius:12px;
+ padding:18px;
+ background:#08a878;
+ color:white;
+ font-size:18px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.6}
+#status{color:#a8bfd6;font-size:12px;margin-top:18px}
+.footer{margin-top:28px;color:#8da4bc;font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+ <h1>🚀 NEW SPACEMAN</h1>
+ <div class="sub">SMART PREDICTOR</div>
+
+ <div class="result">
+  <small>ESTIMASI MULTIPLIER BERIKUTNYA</small>
+  <div id="prediction">?.??x</div>
+  <small>ANALISIS 500 ROUND TERAKHIR</small>
+ </div>
+
+ <button id="predict">PREDICT NOW</button>
+ <div id="status">Siap melakukan analisis</div>
+ <div class="footer">LIVE DATA • STATISTICAL ANALYSIS</div>
+</div>
+
+<script>
+const button=document.getElementById("predict");
+button.addEventListener("click",async()=>{
+ button.disabled=true;
+ document.getElementById("status").textContent=
+ "Sedang mengambil dan menganalisis data...";
+
+ try{
+  const response=await fetch("/api/predict");
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.error||"Gagal mengambil data");
+
+  document.getElementById("prediction").textContent=
+   data.estimate.toFixed(2)+"x";
+
+  document.getElementById("status").textContent=
+   "Analisis selesai • "+data.samples+" data dianalisis";
+ }catch(error){
+  document.getElementById("status").textContent=
+   "Data belum tersedia: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+</script>
+</body>
+</html>
