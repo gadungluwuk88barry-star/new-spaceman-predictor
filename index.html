@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -146,14 +146,14 @@
 
   <button id="predict">PREDICT NOW</button>
 
-  <div id="status">Siap melakukan analisis</div>
+  <div id="status">Menyiapkan auto refresh...</div>
+  <div id="updated">Belum ada pembaruan</div>
 
   <div class="stats">
     <div class="stat">
       <small>RATA-RATA</small>
       <strong id="average">--</strong>
     </div>
-
     <div class="stat">
       <small>MEDIAN</small>
       <strong id="median">--</strong>
@@ -162,17 +162,14 @@
 
   <div class="distribution">
     <h3>DISTRIBUSI MULTIPLIER</h3>
-
     <div class="dist-row">
       <span>Di bawah 2x</span>
       <strong id="below2">--</strong>
     </div>
-
     <div class="dist-row">
       <span>2x sampai 5x</span>
       <strong id="between2and5">--</strong>
     </div>
-
     <div class="dist-row">
       <span>Di atas 5x</span>
       <strong id="above5">--</strong>
@@ -180,6 +177,8 @@
   </div>
 
   <div class="footer">
+    AUTO REFRESH • 3 DETIK
+    <br><br>
     HISTORICAL DATA • STATISTICAL ANALYSIS
     <br><br>
     Statistik historis bukan jaminan hasil putaran berikutnya.
@@ -188,18 +187,31 @@
 
 <script>
 const button = document.getElementById("predict");
+const statusText = document.getElementById("status");
+const updatedText = document.getElementById("updated");
 
-button.addEventListener("click", async () => {
+let loading = false;
+
+async function loadPrediction() {
+  if (loading) return;
+
+  loading = true;
   button.disabled = true;
-  document.getElementById("status").textContent =
-    "Sedang mengambil dan menganalisis data...";
+  statusText.textContent = "Mengambil data analisis...";
 
   try {
-    const response = await fetch("/api/predict");
+    const response = await fetch("/api/predict", {
+      cache: "no-store"
+    });
+
     const data = await response.json();
 
     if (!response.ok) {
       throw new Error(data.error || "Gagal mengambil data");
+    }
+
+    if (!data.distribution) {
+      throw new Error("Format data API tidak sesuai");
     }
 
     document.getElementById("prediction").textContent =
@@ -223,16 +235,25 @@ button.addEventListener("click", async () => {
     document.getElementById("above5").textContent =
       data.distribution.above5 + "%";
 
-    document.getElementById("status").textContent =
-      "Analisis berhasil diperbarui";
+    updatedText.textContent =
+      "Pembaruan terakhir: " + new Date().toLocaleTimeString("id-ID");
+
+    statusText.textContent = "✓ Data berhasil diperbarui";
 
   } catch (error) {
-    document.getElementById("status").textContent =
-      "Gagal: " + error.message;
+    statusText.textContent = "Gagal: " + error.message;
   } finally {
+    loading = false;
     button.disabled = false;
   }
-});
+}
+
+button.addEventListener("click", loadPrediction);
+
+// Refresh otomatis setiap 3 detik
+loadPrediction();
+setInterval(loadPrediction, 3000);
+
 </script>
 
 <script>
@@ -246,3 +267,4 @@ if ("serviceWorker" in navigator) {
 
 </body>
 </html>
+```
