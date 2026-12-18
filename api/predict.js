@@ -1,9 +1,6 @@
 
 export default async function handler(req, res) {
-  res.setHeader(
-    "Cache-Control",
-    "no-store, no-cache, must-revalidate"
-  );
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
 
   try {
     const apiKey = process.env.LYNXMETRICS_API_KEY;
@@ -28,7 +25,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: "Gagal mengambil data API",
+        error: "Gagal mengambil data LynxMetrics",
         status: response.status
       });
     }
@@ -45,40 +42,67 @@ export default async function handler(req, res) {
 
     if (!values.length) {
       return res.status(502).json({
-        error: "Data multiplier belum tersedia",
-        recordsReceived: records.length
+        error: "Data multiplier belum tersedia"
       });
     }
 
-    const sorted = [...values].sort((a, b) => a - b);
+    function analyze(list) {
+      const sorted = [...list].sort((a, b) => a - b);
 
-    const average =
-      values.reduce((a, b) => a + b, 0) / values.length;
+      const average =
+        list.reduce((a, b) => a + b, 0) / list.length;
 
-    const middle = Math.floor(values.length / 2);
+      const middle = Math.floor(sorted.length / 2);
 
-    const median = values.length % 2
-      ? sorted[middle]
-      : (sorted[middle - 1] + sorted[middle]) / 2;
+      const median = sorted.length % 2
+        ? sorted[middle]
+        : (sorted[middle - 1] + sorted[middle]) / 2;
 
-    const percent = condition =>
-      Number((
-        values.filter(condition).length /
-        values.length * 100
-      ).toFixed(2));
+      const percent = condition =>
+        Number((
+          list.filter(condition).length /
+          list.length * 100
+        ).toFixed(2));
+
+      return {
+        samples: list.length,
+        average: Number(average.toFixed(2)),
+        median: Number(median.toFixed(2)),
+        distribution: {
+          below2: percent(v => v < 2),
+          between2and5: percent(v => v >= 2 && v <= 5),
+          above5: percent(v => v > 5)
+        }
+      };
+    }
+
+    const windows = {
+      last10: analyze(values.slice(0, 10)),
+      last25: analyze(values.slice(0, 25)),
+      last50: analyze(values.slice(0, 50)),
+      last250: analyze(values.slice(0, 250))
+    };
 
     return res.status(200).json({
-      estimate: Number(median.toFixed(2)),
+      status: "success",
+
+      firstRecordMultiplier: values[0],
+
+      estimate: windows.last250.median,
+
       samples: values.length,
-      recordsReceived: records.length,
-      method: "Historical median",
-      average: Number(average.toFixed(2)),
-      median: Number(median.toFixed(2)),
-      distribution: {
-        below2: percent(v => v < 2),
-        between2and5: percent(v => v >= 2 && v <= 5),
-        above5: percent(v => v > 5)
+
+      windows,
+
+      recordStructure: {
+        recordKeys: records[0]
+          ? Object.keys(records[0])
+          : [],
+        dataKeys: records[0]?.data
+          ? Object.keys(records[0].data)
+          : []
       },
+
       updatedAt: new Date().toISOString()
     });
 
