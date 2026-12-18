@@ -102,7 +102,19 @@ export default async function handler(req, res) {
           ? Object.keys(records[0].data)
           : []
       },
+latestRound: records[0] ? {
+  id: records[0].id,
+  startedAt: records[0].startedAt,
+  settledAt: records[0].settledAt,
+  multiplier: Number(records[0].data?.multiplier)
+} : null,
 
+recentRounds: records.slice(0, 10).map(item => ({
+  id: item.id,
+  startedAt: item.startedAt,
+  settledAt: item.settledAt,
+  multiplier: Number(item.data?.multiplier)
+})),
       updatedAt: new Date().toISOString()
     });
 
